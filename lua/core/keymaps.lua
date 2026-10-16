@@ -13,6 +13,9 @@ vim.keymap.set('n', "<Tab>", ":bnext<CR>", { noremap = true})
 vim.keymap.set('n', "<S-Tab>", ":bpre<CR>", { noremap = true})
 vim.keymap.set('n', "<S-l>", ":tabnext<CR>", { noremap = true})
 vim.keymap.set('n', "<S-h>", ":tabprevious<CR>", { noremap = true})
+vim.keymap.set('n', '<leader>n', function()
+  require('notify').dismiss({ pending = true, silent = true })
+end, { desc = 'Close notifications' })
 -- Remap <C-/> to comment in normal mode
 -- Toggle comments using Ctrl-/
 

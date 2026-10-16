@@ -3,6 +3,17 @@ return {
     event = "VeryLazy",
     config = function()
         local notify = require("notify")
+        local stages = require("notify.stages.fade_in_slide_out")("bottom_up")
+        for i, stage in ipairs(stages) do
+            stages[i] = function(...)
+                local opts = stage(...)
+                if opts then
+                    opts.col = 0
+                    if opts.anchor then opts.anchor = "NW" end
+                end
+                return opts
+            end
+        end
         
         notify.setup({
             background_colour = "#000000",
@@ -17,9 +28,9 @@ return {
             level = 0, -- Hiện TẤT CẢ từ Trace, Debug cho đến Error
             minimum_width = 50,
             render = "default",
-            stages = "fade_in_slide_out",
+            stages = stages,
             timeout = 7000,
-            top_down = true,
+            top_down = false,
         })
 
         vim.notify = notify
