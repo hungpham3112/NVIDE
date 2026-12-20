@@ -59,6 +59,10 @@ return {
             end,
         })
 
+        -- ============ --
+        -- lua_ls setup  --
+        -- ============ --
+
         vim.lsp.config('lua_ls', {
             capabilities = capabilities,
             settings = {
@@ -71,9 +75,9 @@ return {
         })
         vim.lsp.enable('lua_ls')
 
-        -- ============= --
+        -- ============ --
         -- clangd setup  --
-        -- ============= --
+        -- ============ --
 
         -- Add C++ filetype associations
         vim.filetype.add({
@@ -108,17 +112,52 @@ return {
             end
         end
 
-        vim.lsp.config('clangd', {
+        vim.lsp.config("clangd", {
             capabilities = capabilities,
-            cmd = {
-                "clangd",
-                "--background-index",
-                "--clang-tidy",
-                "--query-driver=" .. table.concat(valid_drivers, ",") -- Inject Dynamic Driver vào đây
-            },
-            filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto", "tpp", "inl", "ipp" }
+
+            cmd = function(dispatchers, config)
+                local cmd = {
+                    "clangd",
+                    "--background-index",
+                    "--clang-tidy",
+                    "--query-driver=" .. table.concat(valid_drivers, ","),
+                }
+
+                -- Detect the Arduino project
+                local root = vim.fs.root(vim.fn.getcwd(), "sketch.yaml")
+
+                if root then
+                    for _, dir in ipairs({ root, root .. "/build" }) do
+                        if vim.fn.filereadable(dir .. "/compile_commands.json") == 1 then
+                            table.insert(cmd, "--compile-commands-dir=" .. dir)
+                            break
+                        end
+                    end
+                end
+
+                return vim.lsp.rpc.start(cmd, dispatchers)
+            end,
         })
 
         vim.lsp.enable('clangd')
+
+        -- ========== --
+        -- Java setup --
+        -- ========== --
+
+        vim.lsp.config('jdtls', {
+            capabilities = capabilities,
+        })
+
+        vim.lsp.enable('jdtls')
+
+        -- ============= --
+        -- Arduino setup --
+        -- ============= --
+        vim.lsp.config("arduino_language_server", {
+            capabilities = capabilities,
+        })
+
+        vim.lsp.enable("arduino_language_server")
     end
 }
