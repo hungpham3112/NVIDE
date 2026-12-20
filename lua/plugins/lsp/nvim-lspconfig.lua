@@ -155,7 +155,21 @@ return {
         -- Arduino setup --
         -- ============= --
         vim.lsp.config("arduino_language_server", {
-            capabilities = capabilities,
+            -- Restrict LSP capabilities to avoid protocol incompatibilities with Arduino Language Server v0.7.7.
+            -- Remember to remove it in the future.
+            capabilities = {
+                textDocument = {
+                    completion = {
+                        completionItem = {
+                            insertReplaceSupport = false,
+                        },
+                    },
+                    semanticTokens = vim.NIL,
+                },
+                workspace = {
+                    semanticTokens = vim.NIL,
+                },
+            },
         })
 
         vim.lsp.enable("arduino_language_server")
